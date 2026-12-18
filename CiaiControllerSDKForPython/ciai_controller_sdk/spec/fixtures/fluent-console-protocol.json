@@ -1,0 +1,8 @@
+{
+  "optionalNullMayBeOmitted": ["finish.resultOutput"],
+  "function": { "functionName": "RunMethod", "instructionId": "fixture-1", "nestId": "nest-1", "functionParam": { "scriptName": "SIM_SUCCESS", "inputs": [{ "material_name": "plate", "position": "nest-1", "position_classification": "1" }], "outputs": [] } },
+  "operation": { "operationName": "Operation", "operationParam": { "FluentOperation": "pause", "expectedRunId": "fixture-1", "expectedRunToken": "opaque-run-generation" } },
+  "set": { "setName": "Flag", "setValue": "1" },
+  "enterAndExit": { "enterOrExitName": "Gate", "enterOrExitValue": { "nestId": "nest-1" } },
+  "finish": { "completion": "error", "errorMsg": "fixture error", "instructionId": "fixture-1", "nestId": "nest-1", "resultOutput": null }
+}

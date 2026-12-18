@@ -13,7 +13,7 @@ CIAI (Comprehensive Interface for Autonomous Integration) is an open device-driv
 ## Why CIAI
 
 - Exactly seven standard endpoints: `/Info`, `/HeartBeat`, `/Function`, `/Operation`, `/Set`, `/Get`, and `/EnterAndExit`.
-- Aligned .NET and Java wire JSON, error semantics, and asynchronous Function callback behavior.
+- Aligned .NET, Java, and Python wire JSON, error semantics, and asynchronous Function callback behavior.
 - Declarative YAML startup: ordinary TCP, serial, and HTTP drivers do not need custom connection factories, connection lifecycle code, or semaphores.
 - Independent limits for business capabilities, Function resources, vendor DLL/API calls, and physical connections.
 - Transaction serialization for single-channel TCP and serial request/response protocols.
@@ -26,6 +26,7 @@ CIAI (Comprehensive Interface for Autonomous Integration) is an open device-driv
 ```text
 CiaiControllerSDK/                 .NET 6/.NET 8 SDK
 CiaiControllerSDKForJava/          Java 8-compatible SDK
+CiaiControllerSDKForPython/        Python 3.10+ SDK and simulators
 CiaiControllerSDK.LegacyAdapter/   Legacy DLL/COM process bridge protocol
 CiaiControllerSDK.ContractTests/   .NET contract tests
 .agents/skills/                    Reusable driver development and migration skill
@@ -38,6 +39,17 @@ openapi/                            OpenAPI 3.1 description
 The repository intentionally contains no vendor SDK binaries, production drivers, private keys, access tokens, or generated build output.
 
 ## Five-minute start
+
+### Python
+
+With Python 3.10+, run the following from the repository root. The loopback demo retries a failed callback without running the simulated command twice.
+
+```bash
+python -m pip install ./CiaiControllerSDKForPython
+python -m ciai_controller_sdk.samples.delivery_demo
+```
+
+[Python SDK guide](CiaiControllerSDKForPython/README.md) · [Callback recovery](CiaiControllerSDKForPython/docs/callback.md)
 
 ### .NET
 

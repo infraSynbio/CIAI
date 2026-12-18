@@ -1,0 +1,9 @@
+server:
+  host: 127.0.0.1
+  port: 8081
+device:
+  deviceId: temperature-sim-01
+  communicationType: DLL
+  settings: {temperature: 25.0}
+callback:
+  enabled: false

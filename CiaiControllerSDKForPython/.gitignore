@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+pytest-cache-files-*/
+*.egg-info/
+build/
+dist/
+callback-outbox/
+*.pfx
+*.p12
+*.key

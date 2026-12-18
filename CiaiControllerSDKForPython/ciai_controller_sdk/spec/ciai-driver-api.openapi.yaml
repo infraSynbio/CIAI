@@ -1,0 +1,300 @@
+openapi: 3.0.3
+info:
+  title: CIAI Driver Integration API
+  version: 2.0.0
+  description: >-
+    The fixed HTTP contract implemented by CiaiControllerSDK and
+    CiaiControllerSDKForJava. Endpoint paths are case-sensitive. There is no
+    /FunctionSync endpoint; /Function accepts work and completion is reported by
+    the configured callback or device-specific status.
+servers:
+  - url: http://localhost:8080
+paths:
+  /Info:
+    get:
+      operationId: getDriverInfo
+      summary: Read driver registration and declared capabilities
+      responses:
+        '200':
+          description: Registration information
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RegisterInfoResult' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+  /HeartBeat:
+    get:
+      operationId: getHeartBeat
+      summary: Read driver and device health
+      responses:
+        '200':
+          description: Current heartbeat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HeartBeatResult' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+  /Function:
+    post:
+      operationId: executeFunction
+      summary: Accept an asynchronous device function
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FunctionData' }
+      responses:
+        '200':
+          description: Function accepted (or an idempotent duplicate already accepted)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StringResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+  /Operation:
+    post:
+      operationId: executeOperation
+      summary: Execute a synchronous device operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OperationData' }
+      responses:
+        '200':
+          description: Operation result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BooleanResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+  /Set:
+    post:
+      operationId: setParameters
+      summary: Set one or more declared parameters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              minItems: 1
+              items: { $ref: '#/components/schemas/SetData' }
+      responses:
+        '200':
+          description: Set result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BooleanResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+  /Get:
+    get:
+      operationId: getStatus
+      summary: Read all declared status values
+      responses:
+        '200':
+          description: Status values
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GetResult' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+  /EnterAndExit:
+    post:
+      operationId: enterAndExit
+      summary: Execute the declared material enter/exit operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnterOrExitData' }
+      responses:
+        '200':
+          description: Enter/exit result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FinishResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+components:
+  responses:
+    BadRequest:
+      description: Empty, malformed or semantically invalid request
+    MethodNotAllowed:
+      description: The path exists but does not support this HTTP method
+    TooManyRequests:
+      description: The bounded Function queue is full
+  schemas:
+    ResultBase:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: message.common.success
+        message:
+          type: string
+          example: Success
+    StringResult:
+      allOf:
+        - { $ref: '#/components/schemas/ResultBase' }
+        - type: object
+          properties: { data: { type: string, nullable: true } }
+    BooleanResult:
+      allOf:
+        - { $ref: '#/components/schemas/ResultBase' }
+        - type: object
+          properties: { data: { type: boolean, nullable: true } }
+    FunctionData:
+      type: object
+      required: [functionName]
+      properties:
+        functionName: { type: string, minLength: 1 }
+        instructionId: { type: string, nullable: true, description: Idempotency and task correlation key }
+        labwareInfo: { $ref: '#/components/schemas/Labware' }
+        equipmentName: { type: string, nullable: true }
+        nestId:
+          nullable: true
+          oneOf: [{ type: string }, { type: integer, format: int64 }]
+        userId: { type: string, nullable: true }
+        taskId: { type: string, nullable: true }
+        taskName: { type: string, nullable: true }
+        cellId: { type: string, nullable: true }
+        enterOrExitDataList:
+          type: array
+          nullable: true
+          description: Optional upper-system placement pairs. Fluent maps explicit names to inputs/outputs; it does not execute transport hooks.
+          items: { $ref: '#/components/schemas/FunctionTransportEntry' }
+        functionParam: { nullable: true, description: Shape declared by functionFormJsonStructure }
+    FunctionTransportEntry:
+      type: object
+      properties:
+        EnterOrExitName: { type: string, nullable: true }
+        EnterOrExitValue: { $ref: '#/components/schemas/FunctionPlacementNames' }
+        enterOrExitName: { type: string, nullable: true, description: Legacy camelCase alias }
+        enterOrExitValue: { $ref: '#/components/schemas/FunctionPlacementNames' }
+        transportType: { type: string, nullable: true }
+        instructionId: { type: string, nullable: true }
+    FunctionPlacementNames:
+      type: object
+      properties:
+        materielName: { type: string, nullable: true }
+        inputPositionName: { type: string, nullable: true }
+        outputPositionName: { type: string, nullable: true }
+      additionalProperties: true
+    Labware:
+      type: object
+      properties:
+        LabwareName: { type: string, nullable: true }
+        capacity: { type: string, nullable: true }
+        capacityRow: { type: integer, format: int32 }
+        capacityColumn: { type: integer, format: int32 }
+    OperationData:
+      type: object
+      required: [operationName]
+      properties:
+        operationName: { type: string, minLength: 1 }
+        operationParam: { nullable: true }
+    SetData:
+      type: object
+      required: [setName, setValue]
+      properties:
+        setName: { type: string, minLength: 1 }
+        setValue: { type: string }
+    GetReturn:
+      type: object
+      required: [getName]
+      properties:
+        getName: { type: string }
+        getValue: { type: string, nullable: true }
+    EnterOrExitData:
+      type: object
+      required: [enterOrExitName]
+      properties:
+        enterOrExitName: { type: string, minLength: 1 }
+        enterOrExitValue: { nullable: true }
+    Finish:
+      type: object
+      required: [completion]
+      properties:
+        completion:
+          type: string
+          enum: [finish, error, warn]
+          description: finish/error are terminal results; warn is a non-terminal notification and does not complete the task.
+        errorMsg: { type: string, nullable: true }
+        instructionId: { type: string, nullable: true }
+        nestId: { type: string, nullable: true }
+        resultOutput:
+          type: array
+          nullable: true
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: { type: string }
+              resultData: { nullable: true }
+    FinishResult:
+      allOf:
+        - { $ref: '#/components/schemas/ResultBase' }
+        - type: object
+          properties: { data: { $ref: '#/components/schemas/Finish' } }
+    GetResult:
+      allOf:
+        - { $ref: '#/components/schemas/ResultBase' }
+        - type: object
+          properties:
+            data:
+              type: array
+              nullable: true
+              items: { $ref: '#/components/schemas/GetReturn' }
+    HeartBeat:
+      type: object
+      required: [heartBeatStatus, heartBeatTime]
+      properties:
+        heartBeatStatus:
+          type: integer
+          minimum: 0
+          maximum: 6
+          description: 0 normal; 1 driver abnormal; 2 driver timeout; 3 equipment abnormal; 4 equipment error; 5 equipment timeout; 6 monitoring
+        heartBeatTime: { type: string, format: date-time }
+    HeartBeatResult:
+      allOf:
+        - { $ref: '#/components/schemas/ResultBase' }
+        - type: object
+          properties: { data: { $ref: '#/components/schemas/HeartBeat' } }
+    BasicInfo:
+      type: object
+      properties:
+        equipmentName: { type: string }
+        equipmentNameEN: { type: string }
+        equipmentModel: { type: string }
+        equipmentManufacturer: { type: string }
+        author: { type: string }
+        version: { type: string }
+        equipmentClass: { type: string }
+        canE_Stop: { type: integer }
+        functionalResources: { type: integer, minimum: 1 }
+        runtimeAccessibility: { type: integer }
+        parallelizability: { type: integer }
+        equipmentIcon: { type: string, nullable: true }
+        equipmentType: { type: integer }
+    RegisterInfo:
+      type: object
+      required: [basicInfo, advancedInfo]
+      properties:
+        basicInfo: { $ref: '#/components/schemas/BasicInfo' }
+        advancedInfo:
+          type: object
+          description: Declarative Function/Get/Set/Nest/Operation/EnterAndExit capability metadata
+          required: [equipmentFunctions, equipmentGetInfos, equipmentSetInfos, equipmentNests, equipmentOperations]
+          properties:
+            equipmentFunctions: { type: array, items: { type: object, additionalProperties: true } }
+            equipmentGetInfos: { type: array, items: { type: object, additionalProperties: true } }
+            equipmentSetInfos: { type: array, items: { type: object, additionalProperties: true } }
+            equipmentNests: { type: array, items: { type: object, additionalProperties: true } }
+            equipmentOperations: { type: array, items: { type: object, additionalProperties: true } }
+            equipmentEnterAndExit: { type: object, nullable: true, additionalProperties: true }
+    RegisterInfoResult:
+      allOf:
+        - { $ref: '#/components/schemas/ResultBase' }
+        - type: object
+          properties: { data: { $ref: '#/components/schemas/RegisterInfo' } }

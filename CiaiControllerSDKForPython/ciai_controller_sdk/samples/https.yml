@@ -1,0 +1,16 @@
+# 仅本机。提供自己的测试证书；不打包私钥。
+server:
+  host: 127.0.0.1
+  port: 8443
+  useHttps: true
+  certificate:
+    path: "${CIAI_SERVER_P12}"
+    password: "${CIAI_SERVER_PASSWORD}"
+    type: PKCS12
+  clientAuth:
+    enabled: false
+device:
+  communicationType: DLL
+  deviceId: spark-https-sim-01
+callback:
+  enabled: false

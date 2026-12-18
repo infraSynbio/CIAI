@@ -1,0 +1,15 @@
+server:
+  host: 127.0.0.1
+  port: 8080
+device:
+  deviceId: durable-sim-01
+  communicationType: DLL
+callback:
+  enabled: true
+  url: "${CIAI_CALLBACK_URL:-http://127.0.0.1:9080/finish}"
+  durable:
+    enabled: true
+    directory: ./callback-outbox
+    retryUntilAcknowledged: true
+    retryDelayMs: 1000
+    maxRetryDelayMs: 300000

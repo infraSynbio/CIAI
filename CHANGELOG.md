@@ -6,6 +6,8 @@ All notable changes are documented here. CIAI follows semantic versioning for SD
 
 ### Added
 
+- Native Python SDK 0.1.0 with the seven existing endpoints, simulation examples and optional durable callbacks. No migration is required for Java or .NET. `retryUntilAcknowledged` is a Python-only setting.
+
 - Hardware-free configuration validation reports in both SDKs, including stable YAML paths and safe HTTP defaults.
 - Java `DriverCli` with positional/`--config` paths and `--validate`, plus JAR-relative configuration lookup.
 - Configuration-relative vendor path helpers and ownership-safe Java semaphore compatibility for migrated drivers.

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ciai-controller-sdk"
+version = "0.1.0"
+description = "Native async Python SDK for CIAI device drivers"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["aiohttp>=3.12,<4", "PyYAML>=6,<7", "cryptography>=42", "pyserial>=3.5,<4"]
+
+[project.optional-dependencies]
+test = ["pytest>=9,<10", "build>=1"]
+
+[project.scripts]
+ciai-spark = "ciai_controller_sdk.samples.spark:main"
+
+[tool.setuptools.packages.find]
+include = ["ciai_controller_sdk*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+ciai_controller_sdk = ["assets/*.b64", "spec/*.yaml", "spec/*.json", "spec/fixtures/*.json", "samples/*.yml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

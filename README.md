@@ -10,12 +10,12 @@ CIAI（Comprehensive Interface for Autonomous Integration）是一套面向生�
 
 > 当前版本是 `2.0.0-beta.1`。协议和 SDK 可以用于集成验证，但在发布首个稳定版前仍可能进行兼容性调整。
 
-English summary: CIAI is an open protocol and SDK for integrating laboratory automation devices. The repository provides aligned .NET and Java implementations, declarative YAML configuration, contract tests, and vendor-neutral examples.
+English summary: CIAI is an open protocol and SDK for integrating laboratory automation devices. The repository provides .NET, Java, and Python implementations, declarative YAML configuration, contract tests, and vendor-neutral examples.
 
 ## 为什么使用 CIAI
 
 - 只有 7 个固定端点：`/Info`、`/HeartBeat`、`/Function`、`/Operation`、`/Set`、`/Get`、`/EnterAndExit`。
-- C# 与 Java 使用相同的线上 JSON、错误语义和异步 Function 回调模型。
+- C#、Java 和 Python 使用相同的线上 JSON、错误语义和异步 Function 回调模型。
 - 普通 TCP、串口和 HTTP 驱动不需要手写通信工厂、连接代码或信号量。
 - YAML 管理端口、证书、连接、超时、并发资源和厂商设置；代码主要保留注解和设备协议实现。
 - 串口/TCP 请求–响应强制单通道事务；DLL/API、业务能力与 Function 资源分别管理。
@@ -28,6 +28,7 @@ English summary: CIAI is an open protocol and SDK for integrating laboratory aut
 ```text
 CiaiControllerSDK/                 .NET 6/.NET 8 SDK
 CiaiControllerSDKForJava/          Java 8+ SDK
+CiaiControllerSDKForPython/        Python 3.10+ SDK 与模拟示例
 CiaiControllerSDK.LegacyAdapter/   老 DLL/COM 进程桥接协议
 CiaiControllerSDK.ContractTests/   .NET 契约测试
 .agents/skills/                    可复用的驱动开发与迁移 Skill
@@ -40,6 +41,17 @@ openapi/                            OpenAPI 3.1 描述
 本仓库不包含厂商 DLL、真实设备驱动、证书私钥、访问令牌或内部调试产物。
 
 ## 五分钟运行
+
+### Python
+
+使用 Python 3.10+，在仓库根目录运行以下命令。示例会在本机模拟一次回调失败和补发，不连接仪器。
+
+```bash
+python -m pip install ./CiaiControllerSDKForPython
+python -m ciai_controller_sdk.samples.delivery_demo
+```
+
+[Python SDK 快速入门](CiaiControllerSDKForPython/README.md) · [持久化回调与重启恢复](CiaiControllerSDKForPython/docs/callback.md)
 
 ### .NET
 
